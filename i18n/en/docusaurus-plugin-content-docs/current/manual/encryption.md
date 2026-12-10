@@ -269,6 +269,8 @@ If some AOT assemblies are obfuscated, since code in AOT assemblies may be execu
 runtime exceptions will occur. It's recommended to execute `EncryptionService<{EncryptionScope}>.Encryptor` initialization code as early as possible. A reasonable approach is to use `[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]`
 to run EncryptionService initialization code after CLR (il2cpp or mono) runtime loads all assemblies.
 
+When Unity loads **Preloaded Assets** and their dependencies, script constructors or field initializers can run before the `AfterAssembliesLoaded` callback. Defer loading those assets or running the logic that requires the encryptor until the encryptor has been initialized. See the [FAQ](../help/faq.md#preloaded-assets).
+
 Obviously, `SetUpStaticSecret` code should not be obfuscated, as EncryptionService is not yet initialized at that time, which would lead to infinite recursion. However, `SetUpDynamicSecret` can be obfuscated, so it's generally called only after certain conditions are met (such as after hot updates are completed).
 
 ## salt

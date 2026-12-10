@@ -45,7 +45,14 @@ If you must test it, disable obfuscation for Obfuz.Runtime, then copy the obfusc
 
 ### `exception:The type initializer for '$$Obfuz$RVA$' threw an exception., stack:  at ...`
 
-This occurs when obfuscated code runs before `EncrytionService<T>::Encryptor` is initialized. Solution: Initialize `EncryptionService<T>::Encryptor` first. See [Initialize Encryptor](../manual/encryption.md#initializing encryptor) for details.
+This exception can occur when obfuscated code performs encryption or decryption before `EncryptionService<T>.Encryptor` is initialized. Initialize the encryptor for the relevant encryption scope first. See [Initializing Encryptor](../manual/encryption.md#initializing-encryptor).
+
+#### Startup errors with Preloaded Assets {#preloaded-assets}
+
+If the exception occurs before the first scene loads, check **Project Settings > Player > Preloaded Assets**. Loading these assets and their dependencies at startup can run script constructors or field initializers before Obfuz's `AfterAssembliesLoaded` initialization callback. For example, a preloaded `ScriptableObject` may reference a prefab with one of these scripts. This behavior was reported on Unity 6000.2.6f2 in [Issue #39](https://github.com/focus-creative-games/obfuz/issues/39).
+
+- If the asset can be loaded later, remove it from **Preloaded Assets** and load it explicitly after the encryptor has been initialized.
+- If the asset must be preloaded, move any logic that requires the encryptor out of constructors, field initializers, and the methods they call. Run that logic after the encryptor has been initialized.
 
 ## Other Questions
 

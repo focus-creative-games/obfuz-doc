@@ -271,6 +271,8 @@ Obfuz通过EncryptionScope来实现这个功能。
 会产生运行异常。建议是尽可能早执行`EncryptionService<{EncryptionScope}>.Encrypor`的初始化代码。一个比较合理的方式是使用`[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]`
 在CLR（il2cpp或mono）运行时加载完所有程序集后就运行EncryptionService的初始化代码。
 
+Unity 加载 **Preloaded Assets** 及其依赖项时，可能在 `AfterAssembliesLoaded` 回调之前执行脚本的构造函数或字段初始化器。请将相关资源的加载或其中依赖 Encryptor 的逻辑延后到 Encryptor 初始化完成后。详见[常见问题](../help/faq.md#preloaded-assets)。
+
 显然，不应该混淆`SetUpStaticSecret`的代码，因为此时EncryptionService还未初始化，这会陷入无限递归。而`SetUpDynamicSecret`则可以被混淆，因此它一般在满足某些条件后（比如热更新完成后）才被调用。
 
 :::warning

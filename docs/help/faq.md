@@ -46,7 +46,14 @@ Symbol Obfusaction Pass会检测混淆符号名称后潜在的反射或者其他
 
 ### `exception:The type initializer for '$$Obfuz$RVA$' threw an exception., stack:  at ...`
 
-还未初始化`EncrytionService<T>::Encryptor`就运行了混淆代码。解决办法为先初始化`EncryptionService<T>::Encryptor`，详细文档见[初始化Encryptor](../manual/encryption.md#初始化encryptor)。
+如果混淆后的代码在 `EncryptionService<T>.Encryptor` 初始化之前执行了加解密操作，就可能出现此异常。请先初始化对应加密作用域的 Encryptor。详见[初始化 Encryptor](../manual/encryption.md#初始化encryptor)。
+
+#### 预加载资源触发的初始化异常 {#preloaded-assets}
+
+如果异常发生在首个场景加载前，请检查 **Project Settings > Player > Preloaded Assets**。Unity 在启动时加载这些资源及其依赖项，可能在 Obfuz 的 `AfterAssembliesLoaded` 初始化回调之前执行脚本的构造函数或字段初始化器。例如，预加载的 `ScriptableObject` 可能引用带有这类脚本的 Prefab。该情况在 Unity 6000.2.6f2 上有报告，见 [Issue #39](https://github.com/focus-creative-games/obfuz/issues/39)。
+
+- 资源可以延后加载时，将其从 **Preloaded Assets** 移除，并在 Encryptor 初始化完成后显式加载。
+- 资源必须预加载时，将依赖 Encryptor 的逻辑移出构造函数、字段初始化器及其调用的方法，在 Encryptor 初始化完成后再执行。
 
 ## 其他
 
