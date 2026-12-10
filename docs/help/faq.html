@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="generator" content="Docusaurus v3.10.2">
 <title data-rh="true">常见问题 | Obfuz</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:image" content="https://www.obfuz.com/img/docusaurus-social-card.jpg"><meta data-rh="true" name="twitter:image" content="https://www.obfuz.com/img/docusaurus-social-card.jpg"><meta data-rh="true" property="og:url" content="https://www.obfuz.com/docs/help/faq"><meta data-rh="true" property="og:locale" content="zh"><meta data-rh="true" property="og:locale:alternate" content="en"><meta data-rh="true" name="docusaurus_locale" content="zh"><meta data-rh="true" name="docsearch:language" content="zh"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="常见问题 | Obfuz"><meta data-rh="true" name="description" content="构建或者手动混淆时发生异常"><meta data-rh="true" property="og:description" content="构建或者手动混淆时发生异常"><link data-rh="true" rel="icon" href="/img/favicon.png"><link data-rh="true" rel="canonical" href="https://www.obfuz.com/docs/help/faq"><link data-rh="true" rel="alternate" href="https://www.obfuz.com/docs/help/faq" hreflang="zh"><link data-rh="true" rel="alternate" href="https://www.obfuz.com/en/docs/help/faq" hreflang="en"><link data-rh="true" rel="alternate" href="https://www.obfuz.com/docs/help/faq" hreflang="x-default"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"帮助","item":"https://www.obfuz.com/docs/help"},{"@type":"ListItem","position":2,"name":"常见问题","item":"https://www.obfuz.com/docs/help/faq"}]}</script><link rel="stylesheet" href="/assets/css/styles.4dc04039.css">
-<script src="/assets/js/runtime~main.53eedd06.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.5983bf5c.js" defer="defer"></script>
 <script src="/assets/js/main.bd15fb4f.js" defer="defer"></script>
 </head>
 <body>
@@ -42,7 +42,13 @@
 运行时会出现找不到类的错误！</p>
 <p>如果你一定要测试，请禁用Obfuz.Runtime的混淆，然后将混淆后的程序集以dll的形式复制到一个新的Unity工程，该工程移除了被混淆程序集的原始代码。</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="exceptionthe-type-initializer-for-obfuzrva-threw-an-exception-stack--at-"><code>exception:The type initializer for &#x27;$$Obfuz$RVA$&#x27; threw an exception., stack:  at ...</code><a href="#exceptionthe-type-initializer-for-obfuzrva-threw-an-exception-stack--at-" class="hash-link" aria-label="exceptionthe-type-initializer-for-obfuzrva-threw-an-exception-stack--at-的直接链接" title="exceptionthe-type-initializer-for-obfuzrva-threw-an-exception-stack--at-的直接链接" translate="no">​</a></h3>
-<p>还未初始化<code>EncrytionService&lt;T&gt;::Encryptor</code>就运行了混淆代码。解决办法为先初始化<code>EncryptionService&lt;T&gt;::Encryptor</code>，详细文档见<a class="" href="/docs/manual/encryption#%E5%88%9D%E5%A7%8B%E5%8C%96encryptor">初始化Encryptor</a>。</p>
+<p>如果混淆后的代码在 <code>EncryptionService&lt;T&gt;.Encryptor</code> 初始化之前执行了加解密操作，就可能出现此异常。请先初始化对应加密作用域的 Encryptor。详见<a class="" href="/docs/manual/encryption#%E5%88%9D%E5%A7%8B%E5%8C%96encryptor">初始化 Encryptor</a>。</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="preloaded-assets">预加载资源触发的初始化异常<a href="#preloaded-assets" class="hash-link" aria-label="预加载资源触发的初始化异常的直接链接" title="预加载资源触发的初始化异常的直接链接" translate="no">​</a></h4>
+<p>如果异常发生在首个场景加载前，请检查 <strong>Project Settings &gt; Player &gt; Preloaded Assets</strong>。Unity 在启动时加载这些资源及其依赖项，可能在 Obfuz 的 <code>AfterAssembliesLoaded</code> 初始化回调之前执行脚本的构造函数或字段初始化器。例如，预加载的 <code>ScriptableObject</code> 可能引用带有这类脚本的 Prefab。该情况在 Unity 6000.2.6f2 上有报告，见 <a href="https://github.com/focus-creative-games/obfuz/issues/39" target="_blank" rel="noopener noreferrer" class="">Issue #39</a>。</p>
+<ul>
+<li class="">资源可以延后加载时，将其从 <strong>Preloaded Assets</strong> 移除，并在 Encryptor 初始化完成后显式加载。</li>
+<li class="">资源必须预加载时，将依赖 Encryptor 的逻辑移出构造函数、字段初始化器及其调用的方法，在 Encryptor 初始化完成后再执行。</li>
+</ul>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="其他">其他<a href="#其他" class="hash-link" aria-label="其他的直接链接" title="其他的直接链接" translate="no">​</a></h2>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="obfuz-对代码有什么限制吗">obfuz 对代码有什么限制吗？<a href="#obfuz-对代码有什么限制吗" class="hash-link" aria-label="obfuz 对代码有什么限制吗？的直接链接" title="obfuz 对代码有什么限制吗？的直接链接" translate="no">​</a></h3>
 <p>没有。</p>
